@@ -47,6 +47,22 @@
   const modeButtons = Array.from(document.querySelectorAll("[data-mode]"));
   const images = {};
   const MISS_RECOVERY_TICKS = 4;
+  const TICK_FREQUENCY = 3200;
+  const TICK_DURATION = 0.035;
+  const MISS_BEEP_FREQUENCY = 1450;
+  const MISS_BEEP_DURATION = 0.04;
+  const MISS_BEEP_GAP = 0.025;
+  const MISS_BEEP_COUNT = 4;
+  const SOUND_PATHS = {
+    tick: "assets/generated/tick.wav",
+    miss: "assets/generated/miss.wav"
+  };
+  const audio = {
+    context: null,
+    enabled: false,
+    buffers: {},
+    loading: {}
+  };
 
   const state = {
     mode: "A",
@@ -129,6 +145,109 @@
     state.drops.push({ lane, step: 0 });
   }
 
+  function ensureAudio() {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) {
+      return;
+    }
+
+    if (!audio.context) {
+      audio.context = new AudioContext();
+    }
+
+    audio.enabled = true;
+    if (audio.context.state === "suspended") {
+      audio.context.resume();
+    }
+
+    Object.keys(SOUND_PATHS).forEach(loadSoundBuffer);
+  }
+
+  function loadSoundBuffer(name) {
+    if (!window.fetch || !audio.context || audio.buffers[name] || audio.loading[name]) {
+      return;
+    }
+
+    audio.loading[name] = fetch(SOUND_PATHS[name])
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`Failed to load ${SOUND_PATHS[name]}`);
+        }
+        return response.arrayBuffer();
+      })
+      .then((arrayBuffer) => audio.context.decodeAudioData(arrayBuffer))
+      .then((buffer) => {
+        audio.buffers[name] = buffer;
+      })
+      .catch(() => {
+        audio.buffers[name] = null;
+      })
+      .finally(() => {
+        audio.loading[name] = null;
+      });
+  }
+
+  function playSoundBuffer(name, volume) {
+    if (!audio.enabled || !audio.context || !audio.buffers[name]) {
+      return false;
+    }
+
+    const source = audio.context.createBufferSource();
+    const gain = audio.context.createGain();
+    source.buffer = audio.buffers[name];
+    gain.gain.setValueAtTime(volume, audio.context.currentTime);
+    source.connect(gain);
+    gain.connect(audio.context.destination);
+    source.start(audio.context.currentTime);
+    return true;
+  }
+
+  function playBeep(startTime, frequency, duration, volume) {
+    if (!audio.enabled || !audio.context) {
+      return;
+    }
+
+    const oscillator = audio.context.createOscillator();
+    const gain = audio.context.createGain();
+    oscillator.type = "square";
+    oscillator.frequency.setValueAtTime(frequency, startTime);
+    gain.gain.setValueAtTime(volume, startTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+    oscillator.connect(gain);
+    gain.connect(audio.context.destination);
+    oscillator.start(startTime);
+    oscillator.stop(startTime + duration);
+  }
+
+  function playTick() {
+    if (!audio.enabled || !audio.context) {
+      return;
+    }
+
+    if (playSoundBuffer("tick", 0.85)) {
+      return;
+    }
+
+    playBeep(audio.context.currentTime, TICK_FREQUENCY, TICK_DURATION, 0.09);
+  }
+
+  function playMissSound() {
+    if (!audio.enabled || !audio.context) {
+      return;
+    }
+
+    if (playSoundBuffer("miss", 0.9)) {
+      return;
+    }
+
+    const now = audio.context.currentTime;
+    for (let i = 0; i < MISS_BEEP_COUNT; i += 1) {
+      const offset = i * (MISS_BEEP_DURATION + MISS_BEEP_GAP);
+      const frequency = MISS_BEEP_FREQUENCY - i % 2 * 180;
+      playBeep(now + offset, frequency, MISS_BEEP_DURATION, 0.13);
+    }
+  }
+
   function advanceGame() {
     if (state.paused || state.gameOver) {
       return;
@@ -160,11 +279,15 @@
     });
 
     state.drops = state.gameOver ? [] : remaining;
-    if (missedThisTick && !state.gameOver) {
-      state.recoveryTicks = MISS_RECOVERY_TICKS;
+    if (missedThisTick) {
+      playMissSound();
+      if (!state.gameOver) {
+        state.recoveryTicks = MISS_RECOVERY_TICKS;
+      }
       return;
     }
 
+    playTick();
     spawnDrop();
   }
 
@@ -316,6 +439,7 @@
   }
 
   function setPosition(id) {
+    ensureAudio();
     state.position = id;
     updateControls();
     draw();
@@ -339,6 +463,7 @@
 
     modeButtons.forEach((button) => {
       button.addEventListener("click", () => {
+        ensureAudio();
         const mode = button.dataset.mode;
         if (mode === "pause") {
           state.paused = !state.paused;
@@ -350,6 +475,7 @@
     });
 
     window.addEventListener("keydown", (event) => {
+      ensureAudio();
       const map = {
         q: "lt",
         a: "lb",

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Poprobui Nasosi Mobile</title>
+  <link rel="stylesheet" href="src/styles.css">
+  <script src="src/atlas.generated.js" defer></script>
+  <script src="src/game.js" defer></script>
+</head>
+<body class="mobile-page">
+  <h1>"Ну, бенз! Погоди!" by sh4d0w28</h1>
+  <main class="mobile-game" aria-label="Poprobui Nasosi mobile LCD game">
+    <section class="screen-shell mobile-screen" aria-label="LCD screen">
+      <div class="screen-bezel">
+        <canvas id="game" width="1569" height="1002" aria-label="Game field"></canvas>
+      </div>
+    </section>
+
+    <section class="mobile-controls" aria-label="Game controls">
+      <div class="mobile-mode-stack">
+        <button class="mode-button is-active" type="button" data-mode="A" aria-label="Game A">
+          <span class="mode-cap" aria-hidden="true"></span>
+          <span class="mode-label">GAME A</span>
+        </button>
+        <button class="mode-button" type="button" data-mode="B" aria-label="Game B">
+          <span class="mode-cap" aria-hidden="true"></span>
+          <span class="mode-label">GAME B</span>
+        </button>
+        <button class="mode-button" type="button" data-mode="pause" aria-label="Pause">
+          <span class="mode-cap" aria-hidden="true"></span>
+          <span class="mode-label">MENU</span>
+        </button>
+      </div>
+
+      <div class="mobile-pad-grid">
+        <button class="red-button" type="button" data-position="lt" aria-label="Upper left catch position">
+          <span class="arrow arrow-left"></span>
+          <span class="arrow arrow-up"></span>
+        </button>
+        <button class="red-button" type="button" data-position="rt" aria-label="Upper right catch position">
+          <span class="arrow arrow-up"></span>
+          <span class="arrow arrow-right"></span>
+        </button>
+        <button class="red-button" type="button" data-position="lb" aria-label="Lower left catch position">
+          <span class="arrow arrow-left"></span>
+          <span class="arrow arrow-down"></span>
+        </button>
+        <button class="red-button" type="button" data-position="rb" aria-label="Lower right catch position">
+          <span class="arrow arrow-down"></span>
+          <span class="arrow arrow-right"></span>
+        </button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

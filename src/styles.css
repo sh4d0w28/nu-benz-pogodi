@@ -238,6 +238,108 @@ canvas {
   border-top: 0.95rem solid var(--ink);
 }
 
+body.mobile-page {
+  min-height: 100svh;
+  display: block;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+.mobile-game {
+  width: min(100vw, 54rem);
+  max-width: 100vw;
+  min-height: 100svh;
+  margin: 0 auto;
+  display: grid;
+  align-content: start;
+  gap: clamp(0.55rem, 2vw, 0.95rem);
+  padding: clamp(0.45rem, 1.8vw, 0.85rem);
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 16%, rgba(0, 0, 0, 0.12) 100%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.08) 0 0.12rem, transparent 0.12rem 0.32rem),
+    linear-gradient(180deg, #f7f1e5 0%, var(--shell) 48%, #c9bdab 100%);
+}
+
+.mobile-game > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.mobile-screen {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  justify-items: stretch;
+}
+
+.mobile-page .screen-bezel,
+.mobile-page canvas {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.mobile-controls {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  display: grid;
+  gap: clamp(0.9rem, 4vw, 1.4rem);
+  justify-items: center;
+  padding: clamp(0.75rem, 3vw, 1.2rem);
+  border: 0.16rem solid #4e4b43;
+  border-radius: 0.9rem;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.12)),
+    linear-gradient(180deg, #eee5d6, #cdbfae);
+  box-shadow:
+    inset 0 0 0 0.18rem rgba(255, 255, 255, 0.45),
+    inset 0 -0.24rem 0.64rem rgba(74, 62, 47, 0.22),
+    0 0.8rem 1.8rem rgba(0, 0, 0, 0.32);
+}
+
+.mobile-mode-stack {
+  width: 100%;
+  max-width: 28rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.35rem, 2vw, 0.7rem);
+  justify-items: center;
+}
+
+.mobile-page .mode-button {
+  width: auto;
+  min-width: 0;
+  min-height: 2.45rem;
+  font-size: clamp(0.68rem, 2.8vw, 0.86rem);
+}
+
+.mobile-pad-grid {
+  width: min(25rem, 88vw);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(5.6rem, 1fr));
+  gap: clamp(1.1rem, 6vw, 2.1rem) clamp(3rem, 16vw, 5.4rem);
+  justify-items: center;
+  padding: 0.5rem clamp(0.6rem, 3vw, 1rem) 0.7rem;
+}
+
+.mobile-page .red-button {
+  width: clamp(4.4rem, 20vw, 5.8rem);
+}
+
+body.rotated-page {
+  min-height: 100svh;
+  width: 100vw;
+  overflow: hidden;
+  padding: 0;
+}
+
+.rotated-handheld {
+  width: min(64vh, 118vw, 42rem);
+  transform: rotate(90deg);
+  transform-origin: center;
+}
+
 @media (max-width: 760px) {
   .handheld {
     grid-template-columns: 3.8rem minmax(0, 1fr) 4.3rem;
@@ -281,5 +383,33 @@ canvas {
     border-left-width: 0.28rem;
     border-right-width: 0.28rem;
     border-top-width: 0.58rem;
+  }
+
+  .mobile-page .arrow-left {
+    left: -0.95rem;
+    border-top-width: 0.34rem;
+    border-bottom-width: 0.34rem;
+    border-right-width: 0.72rem;
+  }
+
+  .mobile-page .arrow-right {
+    right: -0.95rem;
+    border-top-width: 0.34rem;
+    border-bottom-width: 0.34rem;
+    border-left-width: 0.72rem;
+  }
+
+  .mobile-page .arrow-up {
+    top: -0.88rem;
+    border-left-width: 0.34rem;
+    border-right-width: 0.34rem;
+    border-bottom-width: 0.72rem;
+  }
+
+  .mobile-page .arrow-down {
+    bottom: -0.88rem;
+    border-left-width: 0.34rem;
+    border-right-width: 0.34rem;
+    border-top-width: 0.72rem;
   }
 }
